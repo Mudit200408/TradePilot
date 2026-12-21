@@ -69,14 +69,15 @@ The template intentionally contains no credential IDs. After importing, create a
 - **Telegram API** (bot token from `@BotFather`) — attach to the Telegram Trigger and Telegram nodes.
 - **OpenRouter API** — attach to the **OpenRouter Chat Model** node.
 
-### 4. Replace the 3 Placeholders
-Search the imported workflow for these exact strings and replace them with your own values:
+### 4. Replace the 4 Placeholders
+Search the imported workflow for these fields and replace them with your own values:
 
 | Placeholder | Where It Appears | What to Put |
 |---|---|---|
 | `YOUR_GROWW_TOTP_SECRET` | `Generate TOTP` (Code node) | Your Base32 TOTP secret from Groww API Keys |
 | `YOUR_GROWW_API_KEY` | `Fetch Groww Token` (HTTP Request node) | Your Groww API key |
 | `YOUR_TELEGRAM_CHAT_ID` | `Save Groww Token` (Code node) | Your numeric Telegram chat/user ID |
+| `0` (`rightValue`) | `Auth: Check User ID` (If node) | Your numeric Telegram User ID (owner allowlist — bot blocks everyone until updated) |
 
 Keep `DRY_RUN = true` in **Build Groww Order** until you have tested the full flow with your own account.
 
