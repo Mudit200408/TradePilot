@@ -46,7 +46,8 @@ n8n (n8n Cloud or any self-hosted instance)
 
 | Path | Description |
 |---|---|
-| `Trading-agent-opensource.json` | Sanitized 75-node n8n workflow template (no credential IDs or secrets) |
+| `Trading-agent-opensource.json` | Sanitized 75-node n8n workflow template (uses `$env.*`, no credential IDs or secrets) |
+| `.env.example` | Environment variable template for self-hosted n8n / Docker |
 | `README.md` | Import, credential, and configuration guide |
 | `LICENSE` | MIT License |
 
@@ -69,17 +70,22 @@ The template intentionally contains no credential IDs. After importing, create a
 - **Telegram API** (bot token from `@BotFather`) — attach to the Telegram Trigger and Telegram nodes.
 - **OpenRouter API** — attach to the **OpenRouter Chat Model** node.
 
-### 4. Replace the 4 Placeholders
-Search the imported workflow for these fields and replace them with your own values:
+### 4. Configure Environment Variables (No Manual Node Edits)
+Copy `.env.example` to `.env`, fill in your values, and pass it to your self-hosted n8n / Docker container (`env_file: .env` in `docker-compose.yml`):
 
-| Placeholder | Where It Appears | What to Put |
+```bash
+cp .env.example .env
+```
+
+| Variable | Used By | Description |
 |---|---|---|
-| `YOUR_GROWW_TOTP_SECRET` | `Generate TOTP` (Code node) | Your Base32 TOTP secret from Groww API Keys |
-| `YOUR_GROWW_API_KEY` | `Fetch Groww Token` (HTTP Request node) | Your Groww API key |
-| `YOUR_TELEGRAM_CHAT_ID` | `Save Groww Token` (Code node) | Your numeric Telegram chat/user ID |
-| `0` (`rightValue`) | `Auth: Check User ID` (If node) | Your numeric Telegram User ID (owner allowlist — bot blocks everyone until updated) |
+| `TELEGRAM_USER_ID` | `Auth: Check User ID`, `Save Groww Token` | Your numeric Telegram User ID (owner allowlist — bot blocks everyone until set) |
+| `GROWW_API_KEY` | `Fetch Groww Token` | Your Groww API key |
+| `GROWW_TOTP_SECRET` | `Generate TOTP` | Your Base32 TOTP secret from Groww API Keys |
+| `DRY_RUN` | `Build Groww Order` | Defaults to `true` (simulation). Set to `false` only when ready for live Groww orders |
+| `N8N_BLOCK_ENV_ACCESS_IN_NODE` | n8n runtime | Set to `false` so expressions and Code nodes can read `$env.*` |
 
-Keep `DRY_RUN = true` in **Build Groww Order** until you have tested the full flow with your own account.
+> **Using n8n Cloud?** `$env.*` is only available on self-hosted n8n. On n8n Cloud, replace those 4 `$env.*` references inside the listed nodes with your own values or n8n credentials.
 
 ---
 
