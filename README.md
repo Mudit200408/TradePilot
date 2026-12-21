@@ -91,6 +91,47 @@ Keep `DRY_RUN = true` in **Build Groww Order** until you have tested the full fl
 
 ---
 
+## Optional: Switch from Yahoo Finance to Groww Live Data API (Paid)
+
+By default, live price lookups use **Yahoo Finance** (`SYMBOL.NS`) so the template works on Groww's free tier. If you have Groww's **Live Data** subscription, update these **5 nodes** (plus one optional prompt line):
+
+### 1. `Fetch Live LTP` & `Fetch Live LTP (Text)` (HTTP Request)
+- **URL** *(set field to **Expression** mode in n8n)*:
+  ```text
+  https://api.groww.in/v1/live-data/ltp?segment=CASH&exchange_symbols=NSE_{{ $json.session.symbol }}
+  ```
+- **Headers** (replace the `User-Agent` header):
+  - `Accept`: `application/json`
+  - `X-API-VERSION`: `1.0`
+  - `Authorization` *(Expression mode)*:
+    - In **`Fetch Live LTP`**: `Bearer {{ $('Parse Button Tap').item.json.growwToken }}`
+    - In **`Fetch Live LTP (Text)`**: `Bearer {{ $('Parse Trade Command').item.json.growwToken }}`
+
+### 2. `Apply Live LTP` & `Apply Live LTP (Text)` (Code)
+Groww returns `{ "status": "SUCCESS", "payload": { "NSE_RELIANCE": 2334.20 } }` instead of Yahoo's `chart.result[0].meta`. Replace the `meta` / `rawLtp` lines with:
+- In **`Apply Live LTP`**:
+  ```js
+  const rawLtp = $json.payload?.[`NSE_${tap.session.symbol}`] ?? null;
+  ```
+- In **`Apply Live LTP (Text)`**:
+  ```js
+  const rawLtp = $json.payload?.[`NSE_${prev.session.symbol}`] ?? null;
+  ```
+*(Keep the `Math.round(Number(rawLtp) * 20) / 20` tick-rounding line unchanged.)*
+
+### 3. `get_nse_quote` (AI Agent HTTP Request Tool)
+- **URL** *(Expression mode)*:
+  ```text
+  https://api.groww.in/v1/live-data/quote?exchange=NSE&segment=CASH&trading_symbol={{ $fromAI('symbol', 'NSE stock symbol without .NS, e.g. INFY, RELIANCE, TATAGOLD', 'string') }}
+  ```
+- **Headers:**
+  - `Accept`: `application/json`
+  - `X-API-VERSION`: `1.0`
+  - `Authorization` *(Expression mode)*: `Bearer {{ $('Parse Trade Command').item.json.growwToken }}`
+- **Tool Description** (and the `get_nse_quote` line in **`AI Trading Agent`** → System Message): update it from "Yahoo Finance 1-month daily candles" to "Groww live quote snapshot (LTP, OHLC, volume, depth)", since `/v1/live-data/quote` returns a snapshot rather than 1-month historical candles.
+
+---
+
 ## License
 
 [MIT](LICENSE)
