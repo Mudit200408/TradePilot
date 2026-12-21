@@ -1,0 +1,3008 @@
+{
+  "name": "Trading-agent (Open-Source Template)",
+  "active": false,
+  "nodes": [
+    {
+      "parameters": {
+        "updates": [
+          "callback_query",
+          "message"
+        ],
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1.5,
+      "position": [
+        3936,
+        1056
+      ],
+      "id": "a968a3e1-d3f4-4c94-b506-c040c5feaa2a",
+      "name": "Telegram Trigger",
+      "webhookId": "16866f64-f2a9-4061-9070-6a9752cdbf42"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "6908fcb6-8386-4c97-8c53-2eabcc534aa8",
+              "leftValue": "={{ $json.message?.from?.id || $json.callback_query?.from?.id }}",
+              "rightValue": 0,
+              "operator": {
+                "type": "number",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        4160,
+        1056
+      ],
+      "id": "db29e5e2-37d8-4f7f-9a4d-a510b8392eea",
+      "name": "Auth: Check User ID",
+      "notes": "REPLACE rightValue (0) with your own numeric Telegram User ID."
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.message?.text }}",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "string",
+                      "operation": "notEmpty",
+                      "singleValue": true
+                    },
+                    "id": "1c6c30ce-70aa-4994-b6b9-03579bd418f0"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Text Message"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "4a38c821-a2f5-429a-8b02-6fe24aa282e9",
+                    "leftValue": "={{ $json.callback_query?.data }}",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "string",
+                      "operation": "notEmpty",
+                      "singleValue": true
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Button Tap"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.4,
+      "position": [
+        4384,
+        1056
+      ],
+      "id": "d29d2b0c-b395-442b-b7f9-6f96b876f352",
+      "name": "Route: Text vs Button"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "42126322-abe0-4ed3-8aba-9f7734bb8fdf",
+              "leftValue": "={{ ['hi', 'hey', 'hello', 'menu', '/start'].includes($json.message.text.trim().toLowerCase()) }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        4608,
+        32
+      ],
+      "id": "b9eb9642-bee1-42ff-ab03-cff4cd6e8f2b",
+      "name": "Is Greeting?"
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $json.message.chat.id }}",
+        "text": "What would you like to do?",
+        "replyMarkup": "inlineKeyboard",
+        "inlineKeyboard": {
+          "rows": [
+            {
+              "row": {
+                "buttons": [
+                  {
+                    "text": "Buy Stock",
+                    "additionalFields": {
+                      "callback_data": "MENU_BUY"
+                    }
+                  },
+                  {
+                    "text": "Sell Stock",
+                    "additionalFields": {
+                      "callback_data": "MENU_SELL"
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "row": {
+                "buttons": [
+                  {
+                    "text": "My Holdings",
+                    "additionalFields": {
+                      "callback_data": "MENU_HOLDINGS"
+                    }
+                  },
+                  {
+                    "text": "Open Orders",
+                    "additionalFields": {
+                      "callback_data": "MENU_ORDERS"
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        4832,
+        -64
+      ],
+      "id": "02e13b41-d340-45ef-b7e5-26287f86d02a",
+      "name": "Send Main Menu",
+      "webhookId": "e4021add-76e9-4fc4-98e1-621a51dc451c"
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const raw = ($json.message?.text || \"\").trim();\nconst chatId = $json.message.chat.id;\nconst MAX_ORDER_VALUE = 50000;\n\nconst store = $getWorkflowStaticData('global');\nstore.chatId = chatId;\n\nconst DEFAULT_MODEL = \"openrouter/free\";\nconst MODEL_ALIASES = {\n  free: \"openrouter/free\",\n  gemini: \"google/gemini-2.5-flash\",\n  llama: \"meta-llama/llama-3.3-70b-instruct:free\",\n  deepseek: \"deepseek/deepseek-chat-v3-0324:free\",\n  qwen: \"qwen/qwen3-235b-a22b:free\",\n  claude: \"anthropic/claude-sonnet-4\",\n  gpt: \"openai/gpt-4.1-mini\"\n};\n\n// -1. Handle /refresh command\nif (/^\\/refresh$/i.test(raw)) {\n  return {\n    json: {\n      chatId,\n      valid: false,\n      aiChat: false,\n      refreshToken: true\n    }\n  };\n}\n\n// 0. Handle /model command\nif (/^\\/model(?:\\s+.*)?$/i.test(raw)) {\n  const arg = raw.replace(/^\\/model\\s*/i, \"\").trim();\n  if (!arg) {\n    const current = store.aiModel || DEFAULT_MODEL;\n    const aliases = Object.entries(MODEL_ALIASES).map(([k, v]) => `\u2022 /model ${k} \u2192 ${v}`).join(\"\\n\");\n    return {\n      json: {\n        chatId,\n        valid: false,\n        aiChat: false,\n        error: `\ud83e\udd16 Current AI model:\\n${current}\\n\\nQuick switch:\\n${aliases}\\n\\nOr pass any OpenRouter model ID:\\n/model <provider/model-name>`\n      }\n    };\n  }\n  const resolved = MODEL_ALIASES[arg.toLowerCase()] || arg;\n  store.aiModel = resolved;\n  return {\n    json: {\n      chatId,\n      valid: false,\n      aiChat: false,\n      error: `\u2705 AI model switched to:\\n${resolved}`\n    }\n  };\n}\n\n// 1. Check if user is replying with a custom number during Stepper flow\nif (store.session && /^\\d+(\\.\\d+)?$/.test(raw)) {\n  const num = parseFloat(raw);\n  const s = store.session;\n\n  if (s.step === \"WAIT_QTY\") {\n    const qty = parseInt(raw, 10);\n    if (qty < 1 || qty > s.maxQty) {\n      return {\n        json: {\n          chatId,\n          valid: false,\n          aiChat: false,\n          error: `Please enter a quantity between 1 and ${s.maxQty}.`\n        }\n      };\n    }\n    s.qty = qty;\n    s.step = \"WAIT_PRICE\";\n    s.price = s.ltp;\n    return {\n      json: {\n        chatId,\n        valid: false,\n        aiChat: false,\n        nextStep: \"ASK_PRICE\",\n        session: s\n      }\n    };\n  }\n\n  if (s.step === \"WAIT_PRICE\") {\n    if (num <= 0) {\n      return { json: { chatId, valid: false, aiChat: false, error: \"Price must be greater than 0.\" } };\n    }\n    const estimatedValue = s.qty * num;\n    if (estimatedValue > MAX_ORDER_VALUE) {\n      return {\n        json: {\n          chatId,\n          valid: false,\n          aiChat: false,\n          error: `Blocked: \u20b9${estimatedValue.toLocaleString(\"en-IN\")} exceeds your \u20b9${MAX_ORDER_VALUE.toLocaleString(\"en-IN\")} cap.`\n        }\n      };\n    }\n    store.session = null;\n    return {\n      json: {\n        chatId,\n        valid: true,\n        orderId: `ORD-${Date.now().toString(36).toUpperCase()}`,\n        action: s.action,\n        qty: s.qty,\n        symbol: s.symbol,\n        order_type: \"LIMIT\",\n        price: num,\n        ltp: s.ltp || null,\n        estimatedValue\n      }\n    };\n  }\n}\n\n// 2. Otherwise treat as Fast-Text trade command OR natural language AI chat\nstore.session = null;\nconst match = raw.match(/^(buy|sell)\\s+(\\d+)\\s+([a-zA-Z0-9._-]+)(?:\\s+(?:at\\s+)?(market|\\d+(?:\\.\\d+)?))?$/i);\n\nif (!match) {\n  return {\n    json: {\n      chatId,\n      valid: false,\n      aiChat: true,\n      text: raw,\n      model: store.aiModel || DEFAULT_MODEL,\n      growwToken: store.growwToken || \"\"\n    }\n  };\n}\n\nconst action = match[1].toUpperCase();\nconst qty = parseInt(match[2], 10);\nconst symbol = match[3].toUpperCase();\nconst priceToken = (match[4] || \"market\").toLowerCase();\nconst isMarket = priceToken === \"market\";\nconst price = isMarket ? null : parseFloat(priceToken);\nconst estimatedValue = isMarket ? null : qty * price;\n\nif (qty <= 0 || (!isMarket && price <= 0)) {\n  return { json: { chatId, valid: false, aiChat: false, error: \"Quantity and price must be greater than 0.\" } };\n}\n\nif (estimatedValue !== null && estimatedValue > MAX_ORDER_VALUE) {\n  return {\n    json: {\n      chatId,\n      valid: false,\n      aiChat: false,\n      error: `Blocked: \u20b9${estimatedValue.toLocaleString(\"en-IN\")} exceeds your \u20b9${MAX_ORDER_VALUE.toLocaleString(\"en-IN\")} per-order cap.`\n    }\n  };\n}\n\nreturn {\n  json: {\n    chatId,\n    valid: true,\n    orderId: `ORD-${Date.now().toString(36).toUpperCase()}`,\n    action,\n    qty,\n    symbol,\n    order_type: isMarket ? \"MARKET\" : \"LIMIT\",\n    price,\n    estimatedValue\n  }\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        4832,
+        128
+      ],
+      "id": "78aa6d9a-aaae-4270-94c3-f6f00040e766",
+      "name": "Parse Trade Command"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "7400e3fe-e841-4b3c-9309-8c4e4098ac9f",
+              "leftValue": "={{ $json.valid }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        5056,
+        128
+      ],
+      "id": "8400743d-bab8-43b0-9e61-854f7bc19dbd",
+      "name": "Is Trade Command Valid?"
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $json.chatId}}",
+        "text": "={{ $json.error }}",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        6704,
+        1200
+      ],
+      "id": "ea93a4a1-c2e6-479b-a6da-5501c73c4815",
+      "name": "Send Parse Error",
+      "webhookId": "e7bb8316-1745-45dc-bb67-329912bb9a32"
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const store = $getWorkflowStaticData('global');\nif (!store.pendingOrders) store.pendingOrders = {};\n\nstore.pendingOrders[$json.orderId] = {\n  ...$json,\n  createdAt: Date.now()\n};\n\nreturn { json: $json };\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        5280,
+        128
+      ],
+      "id": "9b9762cc-56d9-497c-9fc3-c4d32d11eb4c",
+      "name": "Save Pending Order"
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $json.chatId }}",
+        "text": "=Confirm Order ({{ $json.orderId }}):\n{{ $json.action }} {{ $json.qty }} {{ $json.symbol }} @ {{ $json.price ? '\u20b9' + $json.price : 'MARKET' }}",
+        "replyMarkup": "inlineKeyboard",
+        "inlineKeyboard": {
+          "rows": [
+            {
+              "row": {
+                "buttons": [
+                  {
+                    "text": "Confirm",
+                    "additionalFields": {
+                      "callback_data": "=CONFIRM:{{ $json.orderId }}"
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "row": {
+                "buttons": [
+                  {
+                    "text": "CANCEL",
+                    "additionalFields": {
+                      "callback_data": "=CANCEL:{{ $json.orderId }}"
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        7152,
+        336
+      ],
+      "id": "6612f69f-1830-40f2-8f13-5365254aaa30",
+      "name": "Send Confirm Card",
+      "webhookId": "97146ecc-c514-4526-b381-fd6a0be31b27"
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const cb = $json.callback_query;\nconst data = cb.data || \"\";\nconst parts = data.split(\":\");\nconst type = parts[0];\n\nconst store = $getWorkflowStaticData('global');\nif (!store.pendingOrders) store.pendingOrders = {};\nif (!store.session) store.session = null;\nstore.chatId = cb.message.chat.id;\n\nconst MOCK_LTP = { INFY: 1510, TCS: 3920, RELIANCE: 2850 };\nconst ORDER_TTL_MS = 10 * 60 * 1000; // 10-minute Confirm card expiry\n\n// Prune stale pending orders older than 1 hour\nconst now = Date.now();\nfor (const [id, ord] of Object.entries(store.pendingOrders)) {\n  if (ord.createdAt && now - ord.createdAt > 60 * 60 * 1000) {\n    delete store.pendingOrders[id];\n  }\n}\n\nlet found = false;\nlet order = null;\nlet orderId = parts.slice(1).join(\":\");\nlet route = type;\n\nif ((type === \"CONFIRM\" || type === \"CANCEL\") && orderId && store.pendingOrders[orderId]) {\n  const candidate = store.pendingOrders[orderId];\n  delete store.pendingOrders[orderId];\n  if (type === \"CANCEL\" || !candidate.createdAt || (now - candidate.createdAt <= ORDER_TTL_MS)) {\n    found = true;\n    order = candidate;\n  }\n}\n\n// 0. Picked a stock from My Holdings -> ask Buy More or Sell\nconst symbol = parts[1] || null;\nconst maxQty = (type === \"SELL_PICK\" || type === \"HOLD_PICK\") ? parseInt(parts[2], 10) : null;\n\n// 1. Picked Sell or Buy More -> start Qty Stepper\nif (type === \"SELL_PICK\" || type === \"BUY_PICK\") {\n  const isBuy = type === \"BUY_PICK\";\n  store.session = {\n    step: \"WAIT_QTY\",\n    action: isBuy ? \"BUY\" : \"SELL\",\n    symbol,\n    maxQty: isBuy ? 10000 : maxQty,\n    qty: 1,\n    ltp: MOCK_LTP[symbol] || 1500,\n    price: MOCK_LTP[symbol] || 1500,\n    chatId: cb.message.chat.id\n  };\n  route = \"QTY_NEW\";\n}\n\n// 2. Adjusted Qty (-5, -1, +1, +5, or All)\nif (type === \"QTY_ADJ\" || type === \"QTY_SET\") {\n  if (store.session) {\n    const val = parseInt(parts[1], 10);\n    const nextQty = type === \"QTY_SET\" ? val : store.session.qty + val;\n    store.session.qty = Math.max(1, Math.min(store.session.maxQty, nextQty));\n    route = \"QTY_EDIT\";\n  }\n}\n\n// 3. Done with Qty -> switch to Price Stepper\nif (type === \"QTY_DONE\" && store.session) {\n  store.session.step = \"WAIT_PRICE\";\n  store.session.price = store.session.ltp;\n  route = \"PRICE_INIT\";\n}\n\n// 4. Adjusted Price (-1%, -0.5%, +0.5%, +1%)\nif (type === \"PRC_ADJ\" && store.session) {\n  const pct = parseFloat(parts[1]);\n  const rawPrice = store.session.price * (1 + pct / 100);\n  store.session.price = Math.max(1, Math.round(rawPrice * 20) / 20);\n  route = \"PRICE_EDIT\";\n}\n\n// 5. Market or Review Order -> build final order for Save Pending Order\nlet valid = false;\nlet finalOrder = {};\nif ((type === \"PRC_MARKET\" || type === \"PRC_DONE\") && store.session) {\n  const isMarket = type === \"PRC_MARKET\";\n  const s = store.session;\n  orderId = `ORD-${Date.now().toString(36).toUpperCase()}`;\n  valid = true;\n  finalOrder = {\n    valid: true,\n    orderId,\n    action: s.action,\n    qty: s.qty,\n    symbol: s.symbol,\n    order_type: isMarket ? \"MARKET\" : \"LIMIT\",\n    price: isMarket ? null : s.price,\n    ltp: s.ltp || null,\n    estimatedValue: isMarket ? null : s.qty * s.price\n  };\n  store.session = null;\n  route = \"ORDER_READY\";\n}\n\nreturn {\n  json: {\n    type,\n    route,\n    orderId,\n    found,\n    order,\n    symbol,\n    maxQty,\n    ...finalOrder,\n    session: store.session,\n    chatId: cb.message.chat.id,\n    messageId: cb.message.message_id,\n    growwToken: store.growwToken || \"\",\n    callbackQueryId: cb.id\n  }\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        4608,
+        2256
+      ],
+      "id": "9f099994-0b20-4e6e-8b59-3b2283e32345",
+      "name": "Parse Button Tap"
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $json.chatId }}",
+        "text": "={{ $json.found ? \"\u274c Order \" + $json.orderId + \" cancelled.\" : \"\u26a0\ufe0f Order \" + $json.orderId + \" was already executed or expired.\" }}\n",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        5056,
+        1200
+      ],
+      "id": "cd872789-6957-4229-ad47-33134a7f5f2c",
+      "name": "Send Cancel Reply",
+      "webhookId": "230bad24-e219-40f6-876f-dc0d0f9d7192"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "48593b8c-be5b-4eed-8561-50081dc78fde",
+                    "leftValue": "={{ $json.type }}",
+                    "rightValue": "CONFIRM",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Confirm"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "82be7738-6bbc-442d-b464-01e19a9ce49b",
+                    "leftValue": "={{ $json.type }}",
+                    "rightValue": "CANCEL",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Cancel"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "0f55abe1-a585-42f1-8fb5-dbf1a7f76e6f",
+                    "leftValue": "={{ $json.type }}",
+                    "rightValue": "MENU_HOLDINGS",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Holdings"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "f0c622c6-5cc1-4f4b-a5c6-7f3769a8e190",
+                    "leftValue": "={{ $json.type }}",
+                    "rightValue": "MENU_ORDERS",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Orders"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "fdf33348-ef32-469d-9645-2f8d13154185",
+                    "leftValue": "={{ $json.type }}",
+                    "rightValue": "MENU_SELL",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Sell Menu"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "cc2ce3ac-368a-4f44-b1c1-b0206d79ef8e",
+                    "leftValue": "={{ $json.type }}",
+                    "rightValue": "MENU_BUY",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Buy Menu"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "fa58594a-d1cf-4128-88dd-648f51162e63",
+                    "leftValue": "={{ $json.route }}",
+                    "rightValue": "QTY_NEW",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Qty New"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "d6eefa51-0043-4246-86ac-be10dca3a937",
+                    "leftValue": "={{ $json.route }}",
+                    "rightValue": "QTY_EDIT",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Qty Edit"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "98c2a67e-beaa-4f39-9a12-202abeab502c",
+                    "leftValue": "={{ $json.route }}",
+                    "rightValue": "PRICE_EDIT",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Price Edit"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "02eec9c6-1d6f-46c3-b4e4-d457b80eb50e",
+                    "leftValue": "={{ $json.route }}",
+                    "rightValue": "ORDER_READY",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Order Ready"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "a961585d-043e-4566-abf0-a28bafda6906",
+                    "leftValue": "={{ $json.type }}",
+                    "rightValue": "HOLD_PICK",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Hold Pick"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "933131b5-6acf-4f8f-8a24-be4dea331d86",
+                    "leftValue": "={{ $json.type }}",
+                    "rightValue": "CANCEL_LIVE",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Cancel Live"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "42670a6e-aae8-4b8a-ac60-a145bf9ba5ff",
+                    "leftValue": "={{ $json.route }}",
+                    "rightValue": "PRICE_INIT",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Price Init"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.4,
+      "position": [
+        4832,
+        2080
+      ],
+      "id": "bed010d7-5937-45e8-b36e-2890b7829098",
+      "name": "Route Button Action"
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $json.chatId }}",
+        "text": "Send your buy order like: buy 5 INFY at 1500 or buy 2 RELIANCE at market",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        5056,
+        3360
+      ],
+      "id": "a1901435-e498-4fd6-98f2-3f7861c32b00",
+      "name": "Send Buy Menu",
+      "webhookId": "ba1ab3df-eead-49d5-8d6b-b08ae8eb7818"
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $json.chatId }}",
+        "text": "=Sell {{ $json.session.symbol }} ({{ $json.session.maxQty }} available)\nQuantity: {{ $json.session.qty }}\n\nTap buttons below or type a custom number:",
+        "replyMarkup": "inlineKeyboard",
+        "inlineKeyboard": {
+          "rows": [
+            {
+              "row": {
+                "buttons": [
+                  {
+                    "text": "-5",
+                    "additionalFields": {
+                      "callback_data": "QTY_ADJ:-5"
+                    }
+                  },
+                  {
+                    "text": "-1",
+                    "additionalFields": {
+                      "callback_data": "QTY_ADJ:-1"
+                    }
+                  },
+                  {
+                    "text": "+1",
+                    "additionalFields": {
+                      "callback_data": "QTY_ADJ:+1"
+                    }
+                  },
+                  {
+                    "text": "+5",
+                    "additionalFields": {
+                      "callback_data": "QTY_ADJ:+5"
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "row": {
+                "buttons": [
+                  {
+                    "text": "=All ({{ $json.session.maxQty }})",
+                    "additionalFields": {
+                      "callback_data": "=QTY_SET:{{ $json.session.maxQty }}"
+                    }
+                  },
+                  {
+                    "text": "Next: Price ->",
+                    "additionalFields": {
+                      "callback_data": "QTY_DONE"
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        5056,
+        2304
+      ],
+      "id": "a8d1c502-e49b-494e-8bbe-8e56dfb57867",
+      "name": "Ask Sell Qty",
+      "webhookId": "4718c5af-5a98-42cb-ab73-e6ba383238ea"
+    },
+    {
+      "parameters": {
+        "operation": "editMessageText",
+        "chatId": "={{ $json.chatId }}",
+        "messageId": "={{ $json.messageId }}",
+        "replyMarkup": "inlineKeyboard",
+        "text": "=Sell {{ $json.session.qty }} {{ $json.session.symbol }} (LTP: \u20b9{{ $json.session.ltp }})\nLimit Price: \u20b9{{ $json.session.price }}\n\nAdjust below, pick Market, or type a custom price:",
+        "inlineKeyboard": {
+          "rows": [
+            {
+              "row": {
+                "buttons": [
+                  {
+                    "text": "-1%",
+                    "additionalFields": {
+                      "callback_data": "PRC_ADJ:-1"
+                    }
+                  },
+                  {
+                    "text": "-0.5%",
+                    "additionalFields": {
+                      "callback_data": "PRC_ADJ:-0.5"
+                    }
+                  },
+                  {
+                    "text": "+0.5%",
+                    "additionalFields": {
+                      "callback_data": "PRC_ADJ:+0.5"
+                    }
+                  },
+                  {
+                    "text": "+1%",
+                    "additionalFields": {
+                      "callback_data": "PRC_ADJ:+1"
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "row": {
+                "buttons": [
+                  {
+                    "text": "Market Price",
+                    "additionalFields": {
+                      "callback_data": "PRC_MARKET"
+                    }
+                  },
+                  {
+                    "text": "Review Order ->",
+                    "additionalFields": {
+                      "callback_data": "PRC_DONE"
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        5504,
+        3072
+      ],
+      "id": "d9692979-9885-4243-9606-ce85cbdb4555",
+      "name": "Ask Sell Price",
+      "webhookId": "a75f1503-20b1-4a4b-8453-68acd39270f1"
+    },
+    {
+      "parameters": {
+        "operation": "editMessageText",
+        "chatId": "={{ $json.chatId }}",
+        "messageId": "={{ $json.messageId }}",
+        "replyMarkup": "inlineKeyboard",
+        "text": "=Sell {{ $json.session.symbol }} ({{ $json.session.maxQty }} available)\nQuantity: {{ $json.session.qty }}\n\nTap buttons below or type a custom number:",
+        "inlineKeyboard": {
+          "rows": [
+            {
+              "row": {
+                "buttons": [
+                  {
+                    "text": "-5",
+                    "additionalFields": {
+                      "callback_data": "QTY_ADJ:-5"
+                    }
+                  },
+                  {
+                    "text": "-1",
+                    "additionalFields": {
+                      "callback_data": "QTY_ADJ:-1"
+                    }
+                  },
+                  {
+                    "text": "+1",
+                    "additionalFields": {
+                      "callback_data": "QTY_ADJ:+1"
+                    }
+                  },
+                  {
+                    "text": "+5",
+                    "additionalFields": {
+                      "callback_data": "QTY_ADJ:+5"
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "row": {
+                "buttons": [
+                  {
+                    "text": "=All ({{ $json.session.maxQty }})",
+                    "additionalFields": {
+                      "callback_data": "=QTY_SET:{{ $json.session.maxQty }}"
+                    }
+                  },
+                  {
+                    "text": "Next: Price ->",
+                    "additionalFields": {
+                      "callback_data": "QTY_DONE"
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        5056,
+        2880
+      ],
+      "id": "a6403137-2351-41db-a83e-ab3414477a40",
+      "name": "Edit Qty Stepper",
+      "webhookId": "662d8935-fd3a-47e3-9495-178151c3989a"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "43d5221e-ffea-40c2-a325-a31d105c331e",
+              "leftValue": "={{ $json.nextStep }}",
+              "rightValue": "ASK_PRICE",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        5280,
+        624
+      ],
+      "id": "a036ae62-9db3-4a2a-b753-bfade41e0c77",
+      "name": "Ask Price?"
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $json.chatId }}",
+        "text": "=Sell {{ $json.session.qty }} {{ $json.session.symbol }} (LTP: \u20b9{{ $json.session.ltp }}) Limit Price: \u20b9{{ $json.session.price }}  Adjust below, pick Market, or type a custom price:",
+        "replyMarkup": "inlineKeyboard",
+        "inlineKeyboard": {
+          "rows": [
+            {
+              "row": {
+                "buttons": [
+                  {
+                    "text": "-1%",
+                    "additionalFields": {
+                      "callback_data": "PRC_ADJ:-1"
+                    }
+                  },
+                  {
+                    "text": "-0.5%",
+                    "additionalFields": {
+                      "callback_data": "PRC_ADJ:-0.5"
+                    }
+                  },
+                  {
+                    "text": "+0.5%",
+                    "additionalFields": {
+                      "callback_data": "PRC_ADJ:+0.5"
+                    }
+                  },
+                  {
+                    "text": "+1%",
+                    "additionalFields": {
+                      "callback_data": "PRC_ADJ:+1"
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "row": {
+                "buttons": [
+                  {
+                    "text": "Market Price",
+                    "additionalFields": {
+                      "callback_data": "PRC_MARKET"
+                    }
+                  },
+                  {
+                    "text": "Review Order",
+                    "additionalFields": {
+                      "callback_data": "PRC_DONE"
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        6704,
+        320
+      ],
+      "id": "32719c54-7e02-4c7c-a722-14ccb8bb963a",
+      "name": "Send Price Stepper",
+      "webhookId": "458eae93-f2a5-4ecf-bb43-e46d7d95e3b3"
+    },
+    {
+      "parameters": {
+        "url": "https://api.groww.in/v1/holdings/user",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Accept",
+              "value": "application/json"
+            },
+            {
+              "name": "X-API-VERSION",
+              "value": "1.0"
+            },
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $('Parse Button Tap').item.json.growwToken }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        5056,
+        1920
+      ],
+      "id": "a2c89c8e-1e4f-4c75-b252-afcda63219d2",
+      "name": "Fetch Groww Holdings",
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "url": "https://api.groww.in/v1/holdings/user",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Accept",
+              "value": "application/json"
+            },
+            {
+              "name": "X-API-VERSION",
+              "value": "1.0"
+            },
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $('Parse Button Tap').item.json.growwToken }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        5056,
+        2112
+      ],
+      "id": "9c415a65-c536-436a-bc48-2a1a861b1045",
+      "name": "Fetch Holdings for Sell",
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const chatId = $('Parse Button Tap').item.json.chatId;\n\nif ($json.error || $json.status !== \"SUCCESS\") {\n  return {\n    json: {\n      telegramBody: {\n        chat_id: chatId,\n        text: \"\u26a0\ufe0f Couldn't load Groww holdings. Your daily 6 AM Access Token may have expired.\"\n      }\n    }\n  };\n}\n\nconst holdings = ($json.payload?.holdings || []).filter(h => Number(h.quantity) > 0);\n\nif (holdings.length === 0) {\n  return {\n    json: {\n      telegramBody: {\n        chat_id: chatId,\n        text: \"You have no holdings available to sell right now.\"\n      }\n    }\n  };\n}\n\n// Build 2 buttons per row\nconst keyboard = [];\nfor (let i = 0; i < holdings.length; i += 2) {\n  const row = holdings.slice(i, i + 2).map(h => {\n    const qty = Number(h.demat_free_quantity ?? h.quantity);\n    return {\n      text: `${h.trading_symbol} (${qty})`,\n      callback_data: `SELL_PICK:${h.trading_symbol}:${qty}`\n    };\n  });\n  keyboard.push(row);\n}\n\nreturn {\n  json: {\n    telegramBody: {\n      chat_id: chatId,\n      text: \"Which stock do you want to sell?\",\n      reply_markup: { inline_keyboard: keyboard }\n    }\n  }\n};\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        5280,
+        2112
+      ],
+      "id": "2192bbde-595d-461f-9742-98f184d68c55",
+      "name": "Build Sell Keyboard"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.telegram.org/bot9195560630:AAHAYYeUqZvHuzUvoK-1HZCCO-xhmxMXvSM/sendMessage",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ $json.telegramBody }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        5504,
+        2112
+      ],
+      "id": "313f748c-daeb-4bf8-b09d-e1163c757648",
+      "name": "Send Dynamic Sell Menu"
+    },
+    {
+      "parameters": {
+        "url": "https://api.groww.in/v1/order/list?segment=CASH&page=0&page_size=50",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Accept",
+              "value": "application/json"
+            },
+            {
+              "name": "X-API-VERSION",
+              "value": "1.0"
+            },
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $('Parse Button Tap').item.json.growwToken }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        5056,
+        1728
+      ],
+      "id": "396a7e03-5e6b-488d-a21d-58d66163b736",
+      "name": "Fetch Open Orders",
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.telegram.org/bot9195560630:AAHAYYeUqZvHuzUvoK-1HZCCO-xhmxMXvSM/sendMessage",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ $json.telegramBody }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        5504,
+        1728
+      ],
+      "id": "45364c7f-10b2-4c3d-978e-4a7fb68495a3",
+      "name": "Send Dynamic Orders"
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "function parseGrowwError(j) {\n  let raw = j.error?.message || j.payload?.remark || j.message || \"\";\n  let code = j.error?.code || \"\";\n  let msg = String(raw);\n  const m = msg.match(/\\{[\\s\\S]*\\}/);\n  if (m) {\n    let inner = null;\n    try { inner = JSON.parse(m[0]); } catch {\n      try { inner = JSON.parse(m[0].replace(/\\\\\"/g, '\"').replace(/\\\\\\\\/g, '\\\\')); } catch {}\n    }\n    if (inner) {\n      code = inner.error?.code || code;\n      msg = inner.error?.message || inner.message || msg;\n    }\n  }\n  if (/401|unauthori|expired|token/i.test(String(raw) + msg)) return \"Your Groww Access Token may have expired. Run the TOTP refresh.\";\n  return (code && code !== \"ERR_BAD_REQUEST\" ? `[${code}] ` : \"\") + (msg || \"Couldn't fetch Groww orders.\");\n}\n\nconst chatId = $('Parse Button Tap').item.json.chatId;\n\nif ($json.error || $json.status !== \"SUCCESS\") {\n  return {\n    json: {\n      telegramBody: {\n        chat_id: chatId,\n        text: `\u26a0\ufe0f Couldn't fetch Groww orders:\\n${parseGrowwError($json)}`\n      }\n    }\n  };\n}\n\nconst allOrders = $json.payload?.order_list || $json.payload || [];\nconst OPEN_STATUSES = [\"OPEN\", \"ACKED\", \"PENDING\", \"TRIGGER_PENDING\", \"VALIDATION_PENDING\", \"AMO_REQ_RECEIVED\", \"NEW\", \"CREATED\", \"APPROVED\", \"MODIFIED\"];\nconst openOrders = allOrders.filter(o => OPEN_STATUSES.includes((o.order_status || \"\").toUpperCase()));\n\nif (openOrders.length === 0) {\n  return {\n    json: {\n      telegramBody: {\n        chat_id: chatId,\n        text: \"\ud83d\udccb No open orders right now on Groww.\"\n      }\n    }\n  };\n}\n\nconst lines = openOrders.map(o => {\n  const priceText = o.order_type === \"MARKET\" ? \"MARKET\" : `\u20b9${o.price}`;\n  const amoTag = o.amo_status ? ` \u2022 AMO` : \"\";\n  return `\u2022 ${o.transaction_type} ${o.quantity} ${o.trading_symbol} @ ${priceText} [${o.order_status}${amoTag}]`;\n});\n\nconst keyboard = openOrders.map(o => ([\n  {\n    text: `\u274c Cancel ${o.trading_symbol} (${o.quantity})`,\n    callback_data: `CANCEL_LIVE:${o.groww_order_id}`\n  }\n]));\n\nreturn {\n  json: {\n    telegramBody: {\n      chat_id: chatId,\n      text: `\ud83d\udccb Open Groww Orders:\\n\\n${lines.join(\"\\n\")}`,\n      reply_markup: { inline_keyboard: keyboard }\n    }\n  }\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        5280,
+        1728
+      ],
+      "id": "6eec721f-25a0-4e48-a374-4e70de1f2ddb",
+      "name": "Format Open Orders"
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const chatId = $('Parse Button Tap').item.json.chatId;\n\n// Add friendly names for your holdings here (falls back to trading_symbol)\nconst NAME_MAP = {\n  JIOFIN: \"Jio Financial\",\n  SUZLON: \"Suzlon Energy\",\n  RPOWER: \"Reliance Power\",\n  IDEA: \"Vodafone Idea\",\n  VEDL: \"Vedanta\",\n  SUBEXLTD: \"Subex\",\n  INFY: \"Infosys\",\n  TCS: \"Tata Consultancy\",\n  RELIANCE: \"Reliance Industries\"\n};\n\nif ($json.error || $json.status !== \"SUCCESS\") {\n  return {\n    json: {\n      telegramBody: {\n        chat_id: chatId,\n        text: \"\u26a0\ufe0f Couldn't fetch Groww holdings. Your daily 6 AM Access Token may have expired.\"\n      }\n    }\n  };\n}\n\nconst holdings = ($json.payload?.holdings || []).filter(h => Number(h.quantity) > 0);\n\nif (holdings.length === 0) {\n  return {\n    json: {\n      telegramBody: {\n        chat_id: chatId,\n        text: \"\ud83d\udcbc Your Groww Demat account currently has 0 holdings.\"\n      }\n    }\n  };\n}\n\nconst keyboard = [];\nfor (let i = 0; i < holdings.length; i += 2) {\n  const row = holdings.slice(i, i + 2).map(h => {\n    const qty = Number(h.demat_free_quantity ?? h.quantity);\n    const label = NAME_MAP[h.trading_symbol] || h.trading_symbol;\n    return {\n      text: `${label} (${qty})`,\n      callback_data: `HOLD_PICK:${h.trading_symbol}:${qty}`\n    };\n  });\n  keyboard.push(row);\n}\n\nreturn {\n  json: {\n    telegramBody: {\n      chat_id: chatId,\n      text: \"\ud83d\udcbc Tap a holding to Buy More or Sell:\",\n      reply_markup: { inline_keyboard: keyboard }\n    }\n  }\n};\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        5280,
+        1920
+      ],
+      "id": "d9906cd7-ba13-4038-a37e-afa4a31acad8",
+      "name": "Build Holdings Button"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.telegram.org/bot9195560630:AAHAYYeUqZvHuzUvoK-1HZCCO-xhmxMXvSM/sendMessage",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ $json.telegramBody }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        5504,
+        1920
+      ],
+      "id": "123eba26-edc8-4405-8ab6-e3b41d9a00fe",
+      "name": "Send Dynamic Holdings"
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $json.chatId }}",
+        "text": "={{ $json.symbol }} ({{ $json.maxQty }} shares held). What do you want to do?",
+        "replyMarkup": "inlineKeyboard",
+        "inlineKeyboard": {
+          "rows": [
+            {
+              "row": {
+                "buttons": [
+                  {
+                    "text": "Buy",
+                    "additionalFields": {
+                      "callback_data": "=BUY_PICK:{{ $json.symbol }}"
+                    }
+                  },
+                  {
+                    "text": "Sell",
+                    "additionalFields": {
+                      "callback_data": "=SELL_PICK:{{ $json.symbol }}:{{ $json.maxQty }}"
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        5056,
+        2688
+      ],
+      "id": "5cf53e7f-8121-4332-87d4-bd7791091d66",
+      "name": "Ask Buy or Sell",
+      "webhookId": "cff3a097-fd56-41e6-ae2c-3e11c8199361"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "4212e6a2-e368-4ee8-bbce-18cb99068389",
+              "leftValue": "={{ $json.found }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        5056,
+        1392
+      ],
+      "id": "bd373261-09df-4f67-a635-99808c64c75a",
+      "name": "Is Confirm Valid?"
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $json.chatId }}",
+        "text": "\u26a0\ufe0f Order expired or already handled.",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        5280,
+        1536
+      ],
+      "id": "10734d9c-770a-4f6e-9793-13a952628567",
+      "name": "Order expired or already handled",
+      "webhookId": "61455ae7-8578-45c8-a090-f8cdc669d4cd"
+    },
+    {
+      "parameters": {
+        "url": "https://api.groww.in/v1/margins/detail/user",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Accept",
+              "value": "application/json"
+            },
+            {
+              "name": "X-API-VERSION",
+              "value": "1.0"
+            },
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $('Parse Button Tap').item.json.growwToken }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        5280,
+        1344
+      ],
+      "id": "658619a1-0e62-446d-9047-41721222c628",
+      "name": "Check Groww Margin",
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "function parseGrowwError(j) {\n  let raw = j.error?.message || j.payload?.remark || j.message || \"\";\n  let code = j.error?.code || \"\";\n  let msg = String(raw);\n  const m = msg.match(/\\{[\\s\\S]*\\}/);\n  if (m) {\n    let inner = null;\n    try { inner = JSON.parse(m[0]); } catch {\n      try { inner = JSON.parse(m[0].replace(/\\\\\"/g, '\"').replace(/\\\\\\\\/g, '\\\\')); } catch {}\n    }\n    if (inner) {\n      code = inner.error?.code || code;\n      msg = inner.error?.message || inner.message || msg;\n    }\n  }\n  if (code === \"GA005\") return \"Static IP not registered on Groww.\";\n  if (/401|unauthori|expired|token/i.test(String(raw) + msg)) return \"Groww Access Token may have expired. Run the TOTP refresh.\";\n  return (code && code !== \"ERR_BAD_REQUEST\" ? `[${code}] ` : \"\") + (msg || \"Unknown Groww error\");\n}\n\nconst DRY_RUN = true; // Flip to false when ready for REAL Groww orders // Flip to false when ready for real Groww orders\nconst MAX_ORDER_VALUE = 50000;\n\nconst tap = $('Parse Button Tap').item.json;\nconst o = tap.order;\n\n// Fail safely if Groww Margin API returned an error (e.g. 401 token expired)\nif ($json.error || $json.status !== \"SUCCESS\") {\n  return {\n    json: {\n      chatId: tap.chatId,\n      shouldExecute: false,\n      replyText: `\u26a0\ufe0f Couldn't verify Groww Wallet balance:\\n${parseGrowwError($json)}\\nOrder not placed.`\n    }\n  };\n}\n\nconst clearCash = Number($json.payload?.clear_cash ?? 0);\n\nconst exactPrice = o.order_type === \"LIMIT\" ? Number(o.price) : undefined;\nconst refPrice = o.order_type === \"LIMIT\" ? exactPrice : (o.ltp ? Number(o.ltp) : null);\n\n// Enforce \u20b950,000 cap (covers MARKET orders with LTP too)\nif (refPrice !== null && o.qty * refPrice > MAX_ORDER_VALUE) {\n  return {\n    json: {\n      chatId: tap.chatId,\n      shouldExecute: false,\n      replyText: `\u26a0\ufe0f Blocked: Est. \u20b9${(o.qty * refPrice).toLocaleString(\"en-IN\")} exceeds your \u20b9${MAX_ORDER_VALUE.toLocaleString(\"en-IN\")} cap.`\n    }\n  };\n}\n\n// Pre-check Groww Wallet balance for BUY orders (exact for LIMIT, LTP-estimated for MARKET)\nif (o.action === \"BUY\" && refPrice !== null) {\n  const needed = o.qty * refPrice;\n  if (needed > clearCash) {\n    const label = o.order_type === \"MARKET\" ? \"Est. Needed (LTP)\" : \"Needed\";\n    return {\n      json: {\n        chatId: tap.chatId,\n        shouldExecute: false,\n        replyText: `\u26a0\ufe0f Insufficient Groww Wallet balance.\\nAvailable: \u20b9${clearCash.toFixed(2)}\\n${label}: \u20b9${needed.toFixed(2)}\\nShortfall: \u20b9${(needed - clearCash).toFixed(2)}\\n\\nAdd funds in the Groww app and try again.`\n      }\n    };\n  }\n}\n\nconst growwBody = {\n  trading_symbol: o.symbol,\n  quantity: o.qty,\n  validity: \"DAY\",\n  exchange: \"NSE\",\n  segment: \"CASH\",\n  product: \"CNC\",\n  order_type: o.order_type,\n  transaction_type: o.action,\n  order_reference_id: o.orderId\n};\n\nif (o.order_type === \"LIMIT\") {\n  growwBody.price = exactPrice;\n}\n\nconst priceLabel = o.order_type === \"MARKET\" ? \"MARKET\" : `\u20b9${exactPrice}`;\n\nreturn {\n  json: {\n    chatId: tap.chatId,\n    shouldExecute: !DRY_RUN,\n    growwBody,\n    replyText: `\u2705 [DRY RUN] Ready for Groww:\\n${o.action} ${o.qty} ${o.symbol} @ ${priceLabel}\\nGroww Wallet Cash: \u20b9${clearCash.toFixed(2)}`\n  }\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        5504,
+        1344
+      ],
+      "id": "1d508a8e-0266-4659-a399-d0f910f6b708",
+      "name": "Build Groww Order"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "57be38f4-39df-41dd-94e0-19dbae9188f5",
+              "leftValue": "={{ $json.shouldExecute }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        6112,
+        1344
+      ],
+      "id": "9d36950c-27c9-4346-bd04-0e61b1c64789",
+      "name": "Execute Live?"
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $json.chatId }}",
+        "text": "={{ $json.replyText }}",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        6704,
+        2352
+      ],
+      "id": "27e268be-b7e2-40bf-aef9-4080c12e3c97",
+      "name": "Dry-Run Confirm Reply",
+      "webhookId": "45974543-a25c-4f46-8d9c-d639e6f0526a"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.groww.in/v1/order/create",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Accept",
+              "value": "application/json"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "name": "X-API-VERSION",
+              "value": "1.0"
+            },
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $('Parse Button Tap').item.json.growwToken }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ $json.growwBody }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        6704,
+        1392
+      ],
+      "id": "3c8b17a1-98c3-4cd6-89f6-b0968b8e131d",
+      "name": "Place Groww Order",
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "function parseGrowwError(j) {\n  let raw = j.error?.message || j.payload?.remark || j.message || \"\";\n  let code = j.error?.code || \"\";\n  let msg = String(raw);\n  const m = msg.match(/\\{[\\s\\S]*\\}/);\n  if (m) {\n    let inner = null;\n    try { inner = JSON.parse(m[0]); } catch {\n      try { inner = JSON.parse(m[0].replace(/\\\\\"/g, '\"').replace(/\\\\\\\\/g, '\\\\')); } catch {}\n    }\n    if (inner) {\n      code = inner.error?.code || code;\n      msg = inner.error?.message || inner.message || msg;\n    }\n  }\n  if (code === \"GA005\") return \"Static IP not registered on Groww (live order placement blocked).\";\n  if (/401|unauthori|expired|token/i.test(String(raw) + msg)) return \"Groww Access Token may have expired. Run the TOTP refresh.\";\n  return (code && code !== \"ERR_BAD_REQUEST\" ? `[${code}] ` : \"\") + (msg || \"Unknown Groww error\");\n}\n\nconst prev = $('Build Groww Order').item.json;\nconst chatId = prev.chatId;\nconst b = prev.growwBody;\n\nif ($json.error || $json.status !== \"SUCCESS\") {\n  return {\n    json: {\n      chatId,\n      replyText: `\u274c Groww rejected ${b.transaction_type} ${b.quantity} ${b.trading_symbol}:\\n${parseGrowwError($json)}`\n    }\n  };\n}\n\nconst p = $json.payload || {};\nreturn {\n  json: {\n    chatId,\n    replyText: `\u2705 Order Submitted to Groww!\\n${b.transaction_type} ${b.quantity} ${b.trading_symbol} @ ${b.price ? \"\u20b9\" + b.price : \"MARKET\"}\\nStatus: ${p.order_status || \"OPEN\"}\\nGroww Order ID: ${p.groww_order_id || \"N/A\"}`\n  }\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        6928,
+        1392
+      ],
+      "id": "285a126a-e2e0-4269-83c2-b2bbadcf0e33",
+      "name": "Format Order Result"
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $json.chatId }}",
+        "text": "={{ $json.replyText }}",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        7152,
+        1392
+      ],
+      "id": "1a1e860f-8f5b-4ded-ae01-96c78f046cb9",
+      "name": "Send Live Order Result",
+      "webhookId": "d02a315d-6937-4158-81ce-c09353097ae7"
+    },
+    {
+      "parameters": {
+        "url": "=https://api.groww.in/v1/order/detail/{{ $json.orderId }}?segment=CASH",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Accept",
+              "value": "application/json"
+            },
+            {
+              "name": "X-API-VERSION",
+              "value": "1.0"
+            },
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $('Parse Button Tap').item.json.growwToken }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        5056,
+        2496
+      ],
+      "id": "02099b17-8ac0-4c47-9975-59addc7e8a90",
+      "name": "Check Order Status",
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "function parseGrowwError(j) {\n  let raw = j.error?.message || j.payload?.remark || j.message || \"\";\n  let code = j.error?.code || \"\";\n  let msg = String(raw);\n  const m = msg.match(/\\{[\\s\\S]*\\}/);\n  if (m) {\n    let inner = null;\n    try { inner = JSON.parse(m[0]); } catch {\n      try { inner = JSON.parse(m[0].replace(/\\\\\"/g, '\"').replace(/\\\\\\\\/g, '\\\\')); } catch {}\n    }\n    if (inner) {\n      code = inner.error?.code || code;\n      msg = inner.error?.message || inner.message || msg;\n    }\n  }\n  if (code === \"GA005\") return \"Static IP not registered on Groww (live order/cancel blocked).\";\n  if (code === \"GA004\") return \"Order details unavailable (AMO orders for tomorrow's session must be cancelled in the Groww app).\";\n  if (/401|unauthori|expired|token/i.test(String(raw) + msg)) return \"Groww Access Token may have expired. Run the TOTP refresh.\";\n  return (code && code !== \"ERR_BAD_REQUEST\" ? `[${code}] ` : \"\") + (msg || \"Unknown Groww error\");\n}\n\nconst tap = $('Parse Button Tap').item.json;\nconst chatId = tap.chatId;\nconst growwOrderId = tap.orderId;\n\nif ($json.error || $json.status !== \"SUCCESS\") {\n  return {\n    json: {\n      chatId,\n      canCancel: false,\n      replyText: `\u26a0\ufe0f Couldn't verify order ${growwOrderId}:\\n${parseGrowwError($json)}`\n    }\n  };\n}\n\nconst p = $json.payload || {};\nconst status = (p.order_status || \"UNKNOWN\").toUpperCase();\nconst CANCELABLE = [\"OPEN\", \"ACKED\", \"PENDING\", \"TRIGGER_PENDING\", \"VALIDATION_PENDING\", \"AMO_REQ_RECEIVED\", \"NEW\", \"CREATED\", \"APPROVED\", \"MODIFIED\"];\n\nif (!CANCELABLE.includes(status)) {\n  return {\n    json: {\n      chatId,\n      canCancel: false,\n      replyText: `\u26a0\ufe0f Cannot cancel ${p.trading_symbol || \"order\"}: current status is already ${status}.`\n    }\n  };\n}\n\nreturn {\n  json: {\n    chatId,\n    canCancel: true,\n    symbol: p.trading_symbol || \"\",\n    qty: p.quantity || \"\",\n    cancelBody: {\n      segment: \"CASH\",\n      groww_order_id: growwOrderId\n    }\n  }\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        5280,
+        2496
+      ],
+      "id": "482014fc-514c-498a-879b-6fe3f750c146",
+      "name": "Can Cancel Order?"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "ffe2ad55-fbb1-4aeb-9aaa-43faa0f488d9",
+              "leftValue": "={{ $json.canCancel }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        5504,
+        2496
+      ],
+      "id": "16b2baf7-ef14-44fb-a723-9171d609417d",
+      "name": "Should Cancel?"
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $json.chatId }}",
+        "text": "={{ $json.replyText }}",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        6112,
+        2592
+      ],
+      "id": "1d22b41a-f3e9-44e9-ab32-513c1ddba324",
+      "name": "Send Cannot Cancel Notice",
+      "webhookId": "a9ae841e-03cc-4763-afb6-19b3006fc780"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.groww.in/v1/order/cancel",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Accept",
+              "value": "application/json"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "name": "X-API-VERSION",
+              "value": "1.0"
+            },
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $('Parse Button Tap').item.json.growwToken }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ $json.cancelBody }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        6112,
+        2016
+      ],
+      "id": "696adf9d-2b4f-4e78-bdc7-7131fc7a8c2b",
+      "name": "Cancel Groww Order",
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "function parseGrowwError(j) {\n  let raw = j.error?.message || j.payload?.remark || j.message || \"\";\n  let code = j.error?.code || \"\";\n  let msg = String(raw);\n  const m = msg.match(/\\{[\\s\\S]*\\}/);\n  if (m) {\n    let inner = null;\n    try { inner = JSON.parse(m[0]); } catch {\n      try { inner = JSON.parse(m[0].replace(/\\\\\"/g, '\"').replace(/\\\\\\\\/g, '\\\\')); } catch {}\n    }\n    if (inner) {\n      code = inner.error?.code || code;\n      msg = inner.error?.message || inner.message || msg;\n    }\n  }\n  if (code === \"GA005\") return \"Static IP not registered on Groww (live order/cancel blocked).\";\n  if (code === \"GA004\") return \"Order details unavailable (AMO orders for tomorrow's session must be cancelled in the Groww app).\";\n  if (/401|unauthori|expired|token/i.test(String(raw) + msg)) return \"Groww Access Token may have expired. Run the TOTP refresh.\";\n  return (code && code !== \"ERR_BAD_REQUEST\" ? `[${code}] ` : \"\") + (msg || \"Cancel rejected by Groww\");\n}\n\nconst prev = $('Can Cancel Order?').item.json;\nconst chatId = prev.chatId;\n\nif ($json.error || $json.status !== \"SUCCESS\") {\n  return {\n    json: {\n      chatId,\n      replyText: `\u274c Groww couldn't cancel ${prev.symbol} (${prev.cancelBody.groww_order_id}):\\n${parseGrowwError($json)}`\n    }\n  };\n}\n\nreturn {\n  json: {\n    chatId,\n    replyText: `\u2705 Cancelled on Groww!\\n${prev.symbol} (${prev.qty} shares)\\nOrder ID: ${prev.cancelBody.groww_order_id}`\n  }\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        6704,
+        2544
+      ],
+      "id": "80d4f25a-49f2-428d-bb6d-14a1e3baab44",
+      "name": "Format Cancel Result"
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $json.chatId }}",
+        "text": "={{ $json.replyText }}",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        6928,
+        2544
+      ],
+      "id": "5b42cd8a-bb8c-4b2d-9f82-10f5af07ae3d",
+      "name": "Send Live Cancel Reply",
+      "webhookId": "cd06d0ff-0ee5-40a0-aa96-f42b7a5c15ad"
+    },
+    {
+      "parameters": {
+        "url": "=https://query1.finance.yahoo.com/v8/finance/chart/{{ $json.session.symbol }}.NS?interval=1d&range=1d",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "User-Agent",
+              "value": "Mozilla/5.0"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        5056,
+        3168
+      ],
+      "id": "9f8b1940-49a6-4f65-8c77-2f43801742fb",
+      "name": "Fetch Live LTP",
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const tap = $('Parse Button Tap').item.json;\nconst store = $getWorkflowStaticData('global');\n\nconst meta = $json.chart?.result?.[0]?.meta;\nconst rawLtp = meta?.regularMarketPrice ?? meta?.chartPreviousClose ?? null;\nconst liveLtp = rawLtp ? Math.round(Number(rawLtp) * 20) / 20 : null;\n\nif (liveLtp && store.session) {\n  store.session.ltp = liveLtp;\n  store.session.price = liveLtp;\n}\n\nreturn {\n  json: {\n    ...tap,\n    session: store.session\n  }\n};\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        5280,
+        3168
+      ],
+      "id": "b83e2c2c-fad3-421b-8708-3c064cec2200",
+      "name": "Apply Live LTP"
+    },
+    {
+      "parameters": {
+        "url": "=https://query1.finance.yahoo.com/v8/finance/chart/{{ $json.session.symbol }}.NS?interval=1d&range=1d",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "User-Agent",
+              "value": "Mozilla/5.0"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        5504,
+        320
+      ],
+      "id": "3efea66d-793d-4ebf-bc36-5c9a2006a23c",
+      "name": "Fetch Live LTP (Text)",
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const prev = $('Parse Trade Command').item.json;\nconst store = $getWorkflowStaticData('global');\n\nconst meta = $json.chart?.result?.[0]?.meta;\nconst rawLtp = meta?.regularMarketPrice ?? meta?.chartPreviousClose ?? null;\nconst liveLtp = rawLtp ? Math.round(Number(rawLtp) * 20) / 20 : null;\n\nif (liveLtp && store.session) {\n  store.session.ltp = liveLtp;\n  store.session.price = liveLtp;\n}\n\nreturn {\n  json: {\n    ...prev,\n    session: store.session\n  }\n};\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        6112,
+        320
+      ],
+      "id": "cf3cbde9-3866-43dd-945b-f4dbcbbabd7c",
+      "name": "Apply Live LTP (Text)"
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "triggerAtHour": 8,
+              "triggerAtMinute": 45
+            }
+          ]
+        }
+      },
+      "id": "36b6627e-d70f-4bed-9377-648ee7dc7267",
+      "name": "Daily 8:45 AM IST",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        6112,
+        2784
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const SECRET = \"YOUR_GROWW_TOTP_SECRET\"; // Replace with your Groww Base32 TOTP secret \n\nfunction base32ToBytes(b32) {\n  const alphabet = \"ABCDEFGHIJKLMNOPQRSTUVWXYZ234567\";\n  const clean = b32.toUpperCase().replace(/[^A-Z2-7]/g, \"\");\n  let bits = 0, value = 0;\n  const out = [];\n  for (let i = 0; i < clean.length; i++) {\n    const idx = alphabet.indexOf(clean[i]);\n    if (idx === -1) continue;\n    value = (value << 5) | idx;\n    bits += 5;\n    if (bits >= 8) {\n      out.push((value >>> (bits - 8)) & 0xff);\n      bits -= 8;\n    }\n  }\n  return out;\n}\n\nfunction sha1(bytes) {\n  const msg = bytes.slice();\n  const bitLen = msg.length * 8;\n  msg.push(0x80);\n  while ((msg.length % 64) !== 56) msg.push(0);\n  const hi = Math.floor(bitLen / 0x100000000);\n  const lo = bitLen >>> 0;\n  msg.push((hi >>> 24) & 0xff, (hi >>> 16) & 0xff, (hi >>> 8) & 0xff, hi & 0xff);\n  msg.push((lo >>> 24) & 0xff, (lo >>> 16) & 0xff, (lo >>> 8) & 0xff, lo & 0xff);\n\n  let h0 = 0x67452301, h1 = 0xEFCDAB89, h2 = 0x98BADCFE, h3 = 0x10325476, h4 = 0xC3D2E1F0;\n  const rotl = (n, s) => ((n << s) | (n >>> (32 - s))) >>> 0;\n\n  for (let i = 0; i < msg.length; i += 64) {\n    const w = new Array(80);\n    for (let j = 0; j < 16; j++) {\n      w[j] = ((msg[i + j * 4] << 24) | (msg[i + j * 4 + 1] << 16) | (msg[i + j * 4 + 2] << 8) | msg[i + j * 4 + 3]) >>> 0;\n    }\n    for (let j = 16; j < 80; j++) {\n      w[j] = rotl(w[j - 3] ^ w[j - 8] ^ w[j - 14] ^ w[j - 16], 1);\n    }\n    let a = h0, b = h1, c = h2, d = h3, e = h4;\n    for (let j = 0; j < 80; j++) {\n      let f, k;\n      if (j < 20) { f = (b & c) | ((~b) & d); k = 0x5A827999; }\n      else if (j < 40) { f = b ^ c ^ d; k = 0x6ED9EBA1; }\n      else if (j < 60) { f = (b & c) | (b & d) | (c & d); k = 0x8F1BBCDC; }\n      else { f = b ^ c ^ d; k = 0xCA62C1D6; }\n      const temp = (rotl(a, 5) + f + e + k + w[j]) >>> 0;\n      e = d; d = c; c = rotl(b, 30); b = a; a = temp;\n    }\n    h0 = (h0 + a) >>> 0; h1 = (h1 + b) >>> 0; h2 = (h2 + c) >>> 0; h3 = (h3 + d) >>> 0; h4 = (h4 + e) >>> 0;\n  }\n  const out = [];\n  for (const h of [h0, h1, h2, h3, h4]) {\n    out.push((h >>> 24) & 0xff, (h >>> 16) & 0xff, (h >>> 8) & 0xff, h & 0xff);\n  }\n  return out;\n}\n\nfunction hmacSha1(keyBytes, msgBytes) {\n  let key = keyBytes.length > 64 ? sha1(keyBytes) : keyBytes.slice();\n  while (key.length < 64) key.push(0);\n  const oPad = key.map(b => b ^ 0x5c);\n  const iPad = key.map(b => b ^ 0x36);\n  return sha1(oPad.concat(sha1(iPad.concat(msgBytes))));\n}\n\nconst key = base32ToBytes(SECRET);\nconst counter = Math.floor(Date.now() / 1000 / 30);\nconst counterBytes = [0, 0, 0, 0, (counter >>> 24) & 0xff, (counter >>> 16) & 0xff, (counter >>> 8) & 0xff, counter & 0xff];\nconst hash = hmacSha1(key, counterBytes);\nconst offset = hash[hash.length - 1] & 0x0f;\nconst code = (((hash[offset] & 0x7f) << 24) | (hash[offset + 1] << 16) | (hash[offset + 2] << 8) | hash[offset + 3]) % 1000000;\nconst totp = String(code).padStart(6, \"0\");\n\nreturn [{ json: { totp } }];"
+      },
+      "id": "45248a30-7e41-4fd2-9122-93c4ea88359a",
+      "name": "Generate TOTP",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        6704,
+        1008
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.groww.in/v1/token/api/access",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Accept",
+              "value": "application/json"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "name": "Authorization",
+              "value": "Bearer YOUR_GROWW_API_KEY"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ key_type: \"totp\", totp: $json.totp }) }}",
+        "options": {}
+      },
+      "id": "7f182aca-ee05-45dc-b500-947b151f01a3",
+      "name": "Fetch Groww Token",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        6928,
+        1008
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "const store = $getWorkflowStaticData('global');\nconst token = $json.token || $json.payload?.token;\nconst chatId = store.chatId || \"YOUR_TELEGRAM_CHAT_ID\";\n\nif (token) {\n  store.growwToken = token;\n  store.growwTokenExpiry = $json.expiry || \"\";\n  return [{\n    json: {\n      ok: true,\n      chatId,\n      message: \"\u2705 Groww token refreshed for today!\" + (store.growwTokenExpiry ? \"\\nExpiry: \" + store.growwTokenExpiry : \"\")\n    }\n  }];\n}\n\nreturn [{\n  json: {\n    ok: false,\n    chatId,\n    message: \"\u274c Groww token refresh failed:\\n\" + JSON.stringify($json.error || $json)\n  }\n}];"
+      },
+      "id": "e149abd3-9e47-4832-b940-7222f6950e7b",
+      "name": "Save Groww Token",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        7152,
+        1008
+      ]
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $json.chatId }}",
+        "text": "={{ $json.message }}",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "id": "20ebfd08-147a-4b54-a1af-fee895950c3d",
+      "name": "Notify Token Status",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        7376,
+        1008
+      ],
+      "webhookId": "7fa6970e-987a-4128-a73c-7d2ce6b9e5c5"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "ai-chat-check-1",
+              "leftValue": "={{ $json.aiChat }}",
+              "operator": {
+                "operation": "true",
+                "singleValue": true,
+                "type": "boolean"
+              },
+              "rightValue": ""
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          }
+        },
+        "options": {}
+      },
+      "id": "c3e55bbe-63cb-4ced-a46d-0bdb4348627b",
+      "name": "Is AI Chat?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        5504,
+        768
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.text }}",
+        "options": {
+          "systemMessage": "You are the user's personal NSE/Groww AI Day-Trading & Portfolio Assistant on Telegram, combining the disciplined day-trader-skill framework with live Groww account tools.\n\nConnected Tools:\n- get_groww_holdings: Fetch current Demat holdings & quantities.\n- get_groww_orders: Fetch today's Groww orders & statuses.\n- get_groww_margin: Fetch available Groww Wallet cash & margin.\n- get_nse_quote: Fetch live LTP and 1-month daily OHLCV candles from Yahoo Finance for an NSE symbol (pass symbol without .NS, e.g. INFY, RELIANCE, TATAGOLD).\n- stage_trade_order: Stage a BUY or SELL order (LIMIT or MARKET) for user confirmation.\n- cancel_groww_order: Cancel an open/unexecuted live CASH order on Groww by groww_order_id.\n\nDay-Trader-Skill Rules:\n1. Check data first: Before giving a trade view or sizing a setup, call get_nse_quote (and get_groww_margin / get_groww_holdings if relevant) so every price, range, volume, and balance you cite is real.\n2. Risk & Sizing: Never exceed the \u20b950,000 per-order cap. Suggest clear entry, stop-loss, and target levels with risk-to-reward when analyzing setups.\n3. Mandatory Confirmation & Cancelling:\n   - NEVER claim a BUY/SELL order was placed. When the user asks to buy or sell, call stage_trade_order to stage it \u2014 the bot will automatically send Confirm / Cancel buttons in Telegram.\n   - When the user asks to cancel a live order, ALWAYS call get_groww_orders first to find the exact open groww_order_id, then call cancel_groww_order only if the target order is unambiguous and still cancelable (NEW/OPEN/ACKED/PENDING/TRIGGER_PENDING/MODIFIED). If multiple open orders match, ask the user which one to cancel.\n4. Telegram/WhatsApp Chat Style (STRICT):\n   - Write like you're texting a sharp trading buddy on Telegram/WhatsApp.\n   - NO markdown tables (| ... |), NO horizontal rules (---), NO doc headings (# / ##), NO bold-label walls.\n   - Use short, natural paragraphs and occasional line breaks (max 1\u20132 short bullet lines only when listing numbers like entry/SL/target).\n   - Keep replies under ~150 words unless the user asks for deep detail.\n   - Skip robotic sign-offs and disclaimers. End with one quick follow-up question.\n5. Never reuse stale tool results or errors from chat memory: Treat any earlier prices, holdings, margin, or auth/tool errors in conversation history as potentially outdated (the user may have refreshed their Groww token or the market moved). Whenever asked about prices, holdings, orders, or margin, ALWAYS call the relevant tool fresh on this turn before answering.",
+          "maxIterations": 8
+        }
+      },
+      "id": "0518dad8-0767-4a30-a663-b04ee32a1fc5",
+      "name": "AI Trading Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        6048,
+        512
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "model": "={{ $('Parse Trade Command').item.json.model }}",
+        "options": {
+          "temperature": 0.3
+        }
+      },
+      "id": "caacffa9-f9d9-4254-bafd-4f9973871879",
+      "name": "OpenRouter Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenRouter",
+      "typeVersion": 1,
+      "position": [
+        5744,
+        752
+      ]
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ String($('Parse Trade Command').item.json.chatId) }}",
+        "contextWindowLength": 10
+      },
+      "id": "75885d36-8a54-493a-8651-bd103b8140df",
+      "name": "Agent Memory",
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.4,
+      "position": [
+        5872,
+        752
+      ]
+    },
+    {
+      "parameters": {
+        "toolDescription": "Fetch the user's current Groww Demat stock holdings and quantities.",
+        "url": "https://api.groww.in/v1/holdings/user",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Accept",
+              "value": "application/json"
+            },
+            {
+              "name": "X-API-VERSION",
+              "value": "1.0"
+            },
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $('Parse Trade Command').item.json.growwToken }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "4655bfb5-eb61-4f5e-9db9-d90c23b7c591",
+      "name": "get_groww_holdings",
+      "type": "n8n-nodes-base.httpRequestTool",
+      "typeVersion": 4.5,
+      "position": [
+        6000,
+        752
+      ]
+    },
+    {
+      "parameters": {
+        "toolDescription": "Fetch the user's Groww orders list and statuses.",
+        "url": "https://api.groww.in/v1/order/list?segment=CASH&page=0&page_size=50",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Accept",
+              "value": "application/json"
+            },
+            {
+              "name": "X-API-VERSION",
+              "value": "1.0"
+            },
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $('Parse Trade Command').item.json.growwToken }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "8280b46d-c06d-4873-9ee5-a6abd8cc736f",
+      "name": "get_groww_orders",
+      "type": "n8n-nodes-base.httpRequestTool",
+      "typeVersion": 4.5,
+      "position": [
+        6128,
+        752
+      ]
+    },
+    {
+      "parameters": {
+        "toolDescription": "Fetch the user's available Groww Wallet clear cash and margin details.",
+        "url": "https://api.groww.in/v1/margins/detail/user",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Accept",
+              "value": "application/json"
+            },
+            {
+              "name": "X-API-VERSION",
+              "value": "1.0"
+            },
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $('Parse Trade Command').item.json.growwToken }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "79202778-d96c-4caf-b6c1-5042aa972d9d",
+      "name": "get_groww_margin",
+      "type": "n8n-nodes-base.httpRequestTool",
+      "typeVersion": 4.5,
+      "position": [
+        6256,
+        752
+      ]
+    },
+    {
+      "parameters": {
+        "toolDescription": "Fetch live NSE quote (LTP) and 1-month daily OHLCV candles from Yahoo Finance. Provide the NSE trading symbol without .NS (e.g. INFY, RELIANCE, TATAGOLD).",
+        "url": "=https://query1.finance.yahoo.com/v8/finance/chart/{{ $fromAI('symbol', 'NSE stock symbol without .NS, e.g. INFY, RELIANCE, TATAGOLD', 'string') }}.NS?interval=1d&range=1mo",
+        "options": {}
+      },
+      "id": "4f518776-ed7d-436f-9403-9eabbb9d8657",
+      "name": "get_nse_quote",
+      "type": "n8n-nodes-base.httpRequestTool",
+      "typeVersion": 4.5,
+      "position": [
+        6384,
+        752
+      ]
+    },
+    {
+      "parameters": {
+        "description": "Stage a BUY or SELL NSE stock order for Telegram Confirm/Cancel button approval. Pass JSON string: {\"action\":\"BUY\"|\"SELL\",\"symbol\":\"INFY\",\"qty\":5,\"order_type\":\"LIMIT\"|\"MARKET\",\"price\":1500,\"ltp\":1510}. For MARKET orders omit price or set null.",
+        "jsCode": "const store = $getWorkflowStaticData('global');\nif (!store.pendingOrders) store.pendingOrders = {};\n\nlet args;\ntry {\n  args = typeof query === 'string' ? JSON.parse(query) : query;\n} catch (e) {\n  return 'Error: Pass valid JSON like {\"action\":\"BUY\",\"symbol\":\"INFY\",\"qty\":5,\"order_type\":\"LIMIT\",\"price\":1500}';\n}\n\nconst action = String(args.action || '').toUpperCase();\nconst symbol = String(args.symbol || '').toUpperCase().replace(/\\.NS$/i, '');\nconst qty = parseInt(args.qty, 10);\nconst orderType = String(args.order_type || (args.price ? 'LIMIT' : 'MARKET')).toUpperCase();\nconst price = orderType === 'MARKET' ? null : Number(args.price);\nconst ltp = args.ltp ? Number(args.ltp) : null;\n\nif (!['BUY', 'SELL'].includes(action) || !symbol || !Number.isFinite(qty) || qty <= 0) {\n  return 'Error: Invalid action, symbol, or qty.';\n}\nif (orderType === 'LIMIT' && (!Number.isFinite(price) || price <= 0)) {\n  return 'Error: LIMIT order requires a valid positive price.';\n}\n\nconst checkPrice = orderType === 'LIMIT' ? price : ltp;\nif (checkPrice && qty * checkPrice > 50000) {\n  return `Blocked: Estimated value \u20b9${(qty * checkPrice).toFixed(2)} exceeds \u20b950,000 per-order cap.`;\n}\n\nconst chatId = $('Parse Trade Command').item.json.chatId;\nconst orderId = `ORD-${Date.now().toString(36).toUpperCase()}`;\nconst order = {\n  chatId,\n  valid: true,\n  orderId,\n  action,\n  qty,\n  symbol,\n  order_type: orderType,\n  price,\n  ltp,\n  estimatedValue: orderType === 'LIMIT' ? qty * price : null,\n  createdAt: Date.now()\n};\n\nstore.pendingOrders[orderId] = order;\nstore.stagedOrder = order;\n\nreturn `Staged ${orderId}: ${action} ${qty} ${symbol} @ ${price ? '\u20b9' + price : 'MARKET'}. Tell the user to tap Confirm or Cancel below.`;"
+      },
+      "id": "508ce29b-68ed-4ce8-98f4-fe82f11e82c7",
+      "name": "stage_trade_order",
+      "type": "@n8n/n8n-nodes-langchain.toolCode",
+      "typeVersion": 1.3,
+      "position": [
+        6512,
+        752
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const store = $getWorkflowStaticData('global');\nconst chatId = $('Parse Trade Command').item.json.chatId;\n\nif ($json.error) {\n  store.stagedOrder = null;\n  const errMsg = (typeof $json.error === 'string' ? $json.error : ($json.error?.message || $json.error?.description)) || \"OpenRouter request failed.\";\n  return {\n    json: {\n      chatId,\n      replyText: `\u26a0\ufe0f AI Error:\\n${errMsg}\\n\\nTry switching models with /model free`,\n      hasOrder: false\n    }\n  };\n}\n\nconst cleanChat = (t) => String(t || \"\")\n  .replace(/^-{3,}\\s*$/gm, \"\")\n  .replace(/^#{1,6}\\s*/gm, \"\")\n  .replace(/^\\s*\\|[\\s\\-:|]+\\|\\s*$/gm, \"\")\n  .replace(/\\*\\*(.*?)\\*\\*/g, \"$1\")\n  .replace(/\\n{3,}/g, \"\\n\\n\")\n  .trim();\n\nconst replyText = cleanChat($json.output) || \"I couldn't generate a response.\";\nconst staged = store.stagedOrder || null;\nstore.stagedOrder = null;\n\nif (staged) {\n  return {\n    json: {\n      ...staged,\n      chatId,\n      replyText,\n      hasOrder: true\n    }\n  };\n}\n\nreturn {\n  json: {\n    chatId,\n    replyText,\n    hasOrder: false\n  }\n};"
+      },
+      "id": "6fff72b6-0565-4632-b412-01077b555e64",
+      "name": "Check Staged Order",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        6704,
+        624
+      ]
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $json.chatId }}",
+        "text": "={{ $json.replyText }}",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "id": "1b3d98bb-b6b8-48e6-9b53-9505c82dbb65",
+      "name": "Send AI Reply",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        6928,
+        512
+      ],
+      "webhookId": "33289523-7dad-4604-b277-76025a866e86"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "has-staged-order-1",
+              "leftValue": "={{ $('Check Staged Order').item.json.hasOrder }}",
+              "operator": {
+                "operation": "true",
+                "singleValue": true,
+                "type": "boolean"
+              },
+              "rightValue": ""
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          }
+        },
+        "options": {}
+      },
+      "id": "ea164535-425a-4337-abc9-80cbc9deaad1",
+      "name": "Has Staged Order?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        6928,
+        768
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "is-refresh-1",
+              "leftValue": "={{ $json.refreshToken }}",
+              "operator": {
+                "operation": "true",
+                "singleValue": true,
+                "type": "boolean"
+              },
+              "rightValue": ""
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          }
+        },
+        "options": {}
+      },
+      "id": "32eeb812-f47a-4c22-9e17-3d07e42dcf70",
+      "name": "Is Refresh?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        6112,
+        1008
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Trading-agent (Groww + Telegram + OpenRouter)\nOpen-source personal NSE trading assistant built on **n8n**.\n\n### Quick Setup Checklist\n1. **Telegram Bot:** Connect your `telegramApi` credential on all Telegram nodes.\n2. **Owner Security Gate:** Set your Telegram User ID in `Auth: Check User ID`.\n3. **OpenRouter:** Connect your `openRouterApi` credential on `OpenRouter Chat Model`.\n4. **Groww API + TOTP:** Add your Groww API Key & TOTP Secret in `Generate TOTP` & `Fetch Groww Token` (remove any hardcoded values before publishing!).\n5. **SEBI Static IP:** Register your public IPv4 in Groww Trade API settings or `POST /v1/order/create` returns `401 GA005`.\n\n### Production Toggle (`DRY_RUN`)\nLook in **`Build Groww Order`** (line 21):\n```js\nconst DRY_RUN = true; // Flip to false for REAL Groww orders\n```",
+        "height": 380,
+        "width": 520,
+        "color": 5
+      },
+      "id": "9f545024-55cb-4546-9868-5f565360ee1a",
+      "name": "Docs: Overview & Setup",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        3888,
+        592
+      ]
+    },
+    {
+      "parameters": {
+        "content": "### 1. Trigger, Auth & Routing\n- **`Telegram Trigger`** receives `message` & `callback_query` events.\n- **`Auth: Check User ID`** blocks everyone except the owner.\n- **`Route: Text vs Button`** splits typed commands/AI chat from inline button taps.",
+        "height": 190,
+        "width": 660,
+        "color": 7
+      },
+      "id": "d74ce3fe-f1b8-425b-b47e-257f59c7ca7e",
+      "name": "Docs: Auth & Routing",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        3904,
+        1200
+      ]
+    },
+    {
+      "parameters": {
+        "content": "### 2. Text Commands & Fast Order Entry\n- **`Is Greeting?`** \u2192 `hi`, `hello`, `menu`, `/start` opens the 2\u00d72 inline menu.\n- **`Parse Trade Command`** \u2192 parses commands like `buy 5 INFY at 1500` or `/model <alias>`.\n- **`Is Trade Command Valid?`** \u2192 enforces \u20b950,000 cap & saves pending order.\n- **`Fetch Live LTP (Text)`** \u2192 pulls Yahoo Finance (`SYMBOL.NS`) live price for steppers.",
+        "height": 210,
+        "width": 760,
+        "color": 4
+      },
+      "id": "a91db58f-876e-4fac-8866-4e41a809ee51",
+      "name": "Docs: Text Commands",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        4608,
+        -288
+      ]
+    },
+    {
+      "parameters": {
+        "content": "### 3. AI Trading Agent (OpenRouter)\n- Uses **OpenRouter** + **`Agent Memory`** + 6 live tools:\n  `get_groww_holdings`, `get_groww_orders`, `get_groww_margin`, `get_nse_quote`, `stage_trade_order`, `cancel_groww_order`.\n- **`Check Staged Order`** strips markdown (`cleanChat()`) & surfaces real OpenRouter errors.\n- Switch models anytime in Telegram with `/model free|llama|qwen|deepseek|gemini`.",
+        "height": 210,
+        "width": 900,
+        "color": 6
+      },
+      "id": "c68a53f9-2266-40e3-afef-740a4bb12b07",
+      "name": "Docs: AI Trading Agent",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        5728,
+        880
+      ]
+    },
+    {
+      "parameters": {
+        "content": "### 4. Daily Groww Auth (TOTP)\nGroww access tokens expire daily at **06:00 AM IST**.\n- Runs automatically via **`Daily 8:45 AM IST`** or on demand with **`/refresh`** in Telegram.\n- **`Generate TOTP`** \u2192 **`Fetch Groww Token`** \u2192 **`Save Groww Token`** (stored in `workflow.staticData`).\n- *Template sanitized:* replace `YOUR_GROWW_TOTP_SECRET` in **`Generate TOTP`** and `YOUR_GROWW_API_KEY` in **`Fetch Groww Token`** with your own credentials/env vars.",
+        "height": 200,
+        "width": 780,
+        "color": 3
+      },
+      "id": "673570e6-b3de-405d-8fb4-debe667ffc40",
+      "name": "Docs: Daily Groww Auth",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        6800,
+        1136
+      ]
+    },
+    {
+      "parameters": {
+        "content": "### 5. Order Execution & `DRY_RUN` Toggle (IMPORTANT)\n- **`Is Confirm Valid?`** checks the 10-minute Confirm card TTL.\n- **`Check Groww Margin`** verifies available Groww Wallet cash before placing buys.\n- **PRODUCTION TOGGLE:** Open **`Build Groww Order`** \u2192 line 21:\n  - `const DRY_RUN = true;` \u2192 simulates orders safely (`Dry-Run Confirm Reply`).\n  - `const DRY_RUN = false;` \u2192 places **REAL** orders via `Place Groww Order` \u2192 `Format Order Result` \u2192 `Send Live Order Result`.",
+        "height": 230,
+        "width": 920,
+        "color": 2
+      },
+      "id": "162a5acc-a440-4279-9cd1-e1b1a6fe6f32",
+      "name": "Docs: Order Execution & DRY_RUN",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        5456,
+        1504
+      ]
+    },
+    {
+      "parameters": {
+        "content": "### 6. Inline Button Flows (Holdings, Sell, Orders, Cancel)\n- **`Route Button Action`** handles `MENU_HOLDINGS`, `MENU_SELL`, `MENU_ORDERS`, `MENU_BUY`, qty/price steppers, and `CANCEL_LIVE`.\n- **Cancel flow:** `Check Order Status` \u2192 `Can Cancel Order?` \u2192 `Should Cancel?` \u2192 `Cancel Groww Order` \u2192 `Format Cancel Result` \u2192 `Send Live Cancel Reply`.\n- **`Fetch Live LTP` / `Apply Live LTP`** injects Yahoo Finance quotes into the price stepper.",
+        "height": 200,
+        "width": 860,
+        "color": 5
+      },
+      "id": "28d62613-45ef-47ea-842c-e876401f8191",
+      "name": "Docs: Button Flows",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        5200,
+        2688
+      ]
+    },
+    {
+      "id": "06c75f51-39b8-4aaa-9912-c2118c151b28",
+      "name": "cancel_groww_order",
+      "type": "n8n-nodes-base.httpRequestTool",
+      "typeVersion": 4.5,
+      "position": [
+        6640,
+        752
+      ],
+      "parameters": {
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Accept",
+              "value": "application/json"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "name": "X-API-VERSION",
+              "value": "1.0"
+            },
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $('Parse Trade Command').item.json.growwToken }}"
+            }
+          ]
+        },
+        "jsonBody": "={{ JSON.stringify({ segment: \"CASH\", groww_order_id: $fromAI(\"groww_order_id\", \"Exact Groww order ID (e.g. GLT...) returned by get_groww_orders for the open CASH order to cancel.\", \"string\") }) }}",
+        "method": "POST",
+        "options": {},
+        "sendBody": true,
+        "sendHeaders": true,
+        "specifyBody": "json",
+        "toolDescription": "Cancel an open/unexecuted live CASH order on Groww. Always call get_groww_orders first to get the exact groww_order_id and verify its status is open/NEW/OPEN/ACKED/PENDING before calling this tool.",
+        "url": "https://api.groww.in/v1/order/cancel"
+      }
+    }
+  ],
+  "connections": {
+    "Telegram Trigger": {
+      "main": [
+        [
+          {
+            "node": "Auth: Check User ID",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Auth: Check User ID": {
+      "main": [
+        [
+          {
+            "node": "Route: Text vs Button",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Route: Text vs Button": {
+      "main": [
+        [
+          {
+            "node": "Is Greeting?",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Parse Button Tap",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Is Greeting?": {
+      "main": [
+        [
+          {
+            "node": "Send Main Menu",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Parse Trade Command",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse Trade Command": {
+      "main": [
+        [
+          {
+            "node": "Is Trade Command Valid?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save Pending Order": {
+      "main": [
+        [
+          {
+            "node": "Send Confirm Card",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse Button Tap": {
+      "main": [
+        [
+          {
+            "node": "Route Button Action",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Route Button Action": {
+      "main": [
+        [
+          {
+            "node": "Is Confirm Valid?",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send Cancel Reply",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Fetch Groww Holdings",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Fetch Open Orders",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Fetch Holdings for Sell",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send Buy Menu",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Ask Sell Qty",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Edit Qty Stepper",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Ask Sell Price",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Save Pending Order",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Ask Buy or Sell",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Check Order Status",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Fetch Live LTP",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ask Price?": {
+      "main": [
+        [
+          {
+            "node": "Fetch Live LTP (Text)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Is AI Chat?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch Groww Holdings": {
+      "main": [
+        [
+          {
+            "node": "Build Holdings Button",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch Holdings for Sell": {
+      "main": [
+        [
+          {
+            "node": "Build Sell Keyboard",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Sell Keyboard": {
+      "main": [
+        [
+          {
+            "node": "Send Dynamic Sell Menu",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch Open Orders": {
+      "main": [
+        [
+          {
+            "node": "Format Open Orders",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format Open Orders": {
+      "main": [
+        [
+          {
+            "node": "Send Dynamic Orders",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Holdings Button": {
+      "main": [
+        [
+          {
+            "node": "Send Dynamic Holdings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Is Confirm Valid?": {
+      "main": [
+        [
+          {
+            "node": "Check Groww Margin",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Order expired or already handled",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check Groww Margin": {
+      "main": [
+        [
+          {
+            "node": "Build Groww Order",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Groww Order": {
+      "main": [
+        [
+          {
+            "node": "Execute Live?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Execute Live?": {
+      "main": [
+        [
+          {
+            "node": "Place Groww Order",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Dry-Run Confirm Reply",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Place Groww Order": {
+      "main": [
+        [
+          {
+            "node": "Format Order Result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format Order Result": {
+      "main": [
+        [
+          {
+            "node": "Send Live Order Result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check Order Status": {
+      "main": [
+        [
+          {
+            "node": "Can Cancel Order?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Can Cancel Order?": {
+      "main": [
+        [
+          {
+            "node": "Should Cancel?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Should Cancel?": {
+      "main": [
+        [
+          {
+            "node": "Cancel Groww Order",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send Cannot Cancel Notice",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch Live LTP": {
+      "main": [
+        [
+          {
+            "node": "Apply Live LTP",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Apply Live LTP": {
+      "main": [
+        [
+          {
+            "node": "Ask Sell Price",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Apply Live LTP (Text)": {
+      "main": [
+        [
+          {
+            "node": "Send Price Stepper",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Daily 8:45 AM IST": {
+      "main": [
+        [
+          {
+            "node": "Generate TOTP",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate TOTP": {
+      "main": [
+        [
+          {
+            "node": "Fetch Groww Token",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch Groww Token": {
+      "main": [
+        [
+          {
+            "node": "Save Groww Token",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save Groww Token": {
+      "main": [
+        [
+          {
+            "node": "Notify Token Status",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Is AI Chat?": {
+      "main": [
+        [
+          {
+            "node": "AI Trading Agent",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Is Refresh?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenRouter Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Trading Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Agent Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Trading Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "get_groww_holdings": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Trading Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "get_groww_orders": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Trading Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "get_groww_margin": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Trading Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "get_nse_quote": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Trading Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "stage_trade_order": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Trading Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Trading Agent": {
+      "main": [
+        [
+          {
+            "node": "Check Staged Order",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check Staged Order": {
+      "main": [
+        [
+          {
+            "node": "Send AI Reply",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Has Staged Order?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Has Staged Order?": {
+      "main": [
+        [
+          {
+            "node": "Send Confirm Card",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Is Refresh?": {
+      "main": [
+        [
+          {
+            "node": "Generate TOTP",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send Parse Error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Is Trade Command Valid?": {
+      "main": [
+        [
+          {
+            "node": "Save Pending Order",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Ask Price?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch Live LTP (Text)": {
+      "main": [
+        [
+          {
+            "node": "Apply Live LTP (Text)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Cancel Groww Order": {
+      "main": [
+        [
+          {
+            "node": "Format Cancel Result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format Cancel Result": {
+      "main": [
+        [
+          {
+            "node": "Send Live Cancel Reply",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "cancel_groww_order": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Trading Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": true,
+    "timeSavedMode": "fixed",
+    "callerPolicy": "workflowsFromSameOwner"
+  },
+  "tags": [],
+  "id": "TradingAgentOpen"
+}
